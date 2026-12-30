@@ -1,17 +1,218 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=https://po-balance-view.netlify.app/">
-<title>This page has moved</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4efec;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}main{text-align:center;padding:24px}h1{font-size:22px;margin:0 0 10px}p{margin:0;font-size:15px;color:#5c5348}a{color:#b6552e}</style>
+<meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=e09198ab-557b-4776-b301-e97e3351fc7c
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#f4efec" />
+<meta name="color-scheme" content="light" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
+<title>Balance of Ann</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#5c5348; --faint:#8a8178; --accent:#b6552e; --card:#fff; --line:#e3d9c8; --bg:#f4efec; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:560px; margin:0 auto; padding:20px 16px 32px; }
+  .head { margin:18px 0 6px; }
+  .head h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.01em; }
+  .head p { margin:0; color:var(--muted); font-size:14px; line-height:1.5; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 16px; margin-top:14px; }
+  /* gate */
+  .gate-intro { font-size:15px; color:var(--muted); line-height:1.55; margin:2px 0 12px; }
+  .pw-input { width:100%; font-size:20px; padding:14px 16px; border:1.5px solid rgba(0,0,0,.18); border-radius:12px; text-align:center; background:#fff; color:var(--ink); }
+  .pw-input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .go { width:100%; margin-top:12px; font-size:17px; font-weight:600; padding:14px; border:none; border-radius:12px; background:var(--ink); color:#fff; cursor:pointer; }
+  .go[disabled] { opacity:.5; }
+  .err { color:#b3261e; font-size:15px; text-align:center; margin:10px 0 0; min-height:20px; }
+  .closing { font-size:13px; color:var(--faint); text-align:center; margin-top:16px; line-height:1.5; }
+  /* balance */
+  .bal-label { font-size:14px; color:var(--muted); margin:0 0 6px; }
+  .bal-num { font-size:clamp(30px, 10.5vw, 52px); font-weight:700; letter-spacing:-.02em; margin:0; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bal-note { font-size:13.5px; color:var(--muted); line-height:1.55; margin:10px 0 0; }
+  .asof { font-size:12.5px; color:var(--faint); margin:10px 0 0; }
+  /* next change */
+  .next h2 { font-size:15px; margin:0 0 2px; color:var(--muted); font-weight:600; }
+  .next .when { font-size:17px; font-weight:700; margin:0 0 10px; }
+  .calc-group + .calc-group { margin-top:8px; }
+  .calc-group h3 { font-size:13px; margin:8px 0 2px; color:var(--muted); }
+  .calc-row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:15px; padding:6px 0; border-bottom:1px dashed var(--line); }
+  .calc-row span:last-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .calc-plus { color:var(--faint); padding-right:6px; }
+  .equation { font-size:13.5px; color:var(--muted); margin-top:10px; font-variant-numeric:tabular-nums; }
+  .next-result { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:6px; font-size:16px; font-weight:700; }
+  .next-result span:last-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  /* history */
+  .hist h2 { font-size:15px; margin:0 0 8px; color:var(--muted); font-weight:600; }
+  .h-row { display:flex; align-items:baseline; gap:10px; padding:7px 0; border-bottom:1px solid #f0e9df; font-size:14px; line-height:1.4; }
+  .h-row:last-child { border-bottom:none; }
+  .h-date { color:var(--faint); font-size:12.5px; width:76px; flex:none; }
+  .h-label { flex:1; }
+  .h-amt { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .h-amt.earned { color:#2e7d32; }
+  .h-note { font-size:12.5px; color:var(--faint); margin-top:10px; line-height:1.5; }
+  /* footer */
+  .version { margin:18px 0 8px; font-size:12px; color:#8a7f70; text-align:center; }
+  .version summary { cursor:pointer; list-style:none; }
+  .version p { margin:6px auto 0; max-width:480px; text-align:left; line-height:1.5; }
+  [hidden] { display:none !important; }
+</style>
 </head>
 <body>
-<main>
-<h1>This page has moved</h1>
-<p><a href="https://po-balance-view.netlify.app/">Open the balance page</a></p>
-</main>
-<script>location.replace("https://po-balance-view.netlify.app/");</script>
+<script id="enc-data" type="application/json">{"v":1,"iter":600000,"salt":"Ilj8I7sJ/0QxNppTbUzC7A==","iv":"8rSK+7TvLUdaE5SG","data":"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"}</script>
+<div class="wrap">
+  <div class="head">
+    <h1>Balance of Ann</h1>
+    <p id="subtitle">A private balance page.</p>
+  </div>
+
+  <!-- GATE -->
+  <section id="gate" class="card">
+    <p class="gate-intro">This page shows Ann's balance. Enter the password to open it. For privacy, you enter it each time you open the page.</p>
+    <form id="gate-form">
+      <input id="pw" class="pw-input" type="password" inputmode="text" autocomplete="current-password" placeholder="Password" aria-label="Password" />
+      <button id="unlock" class="go" type="submit">Unlock</button>
+      <p id="gate-err" class="err" role="alert"></p>
+    </form>
+    <p class="closing">The numbers are not on this page. You need the code to see the balance.</p>
+  </section>
+
+  <!-- APP -->
+  <main id="app" hidden>
+    <section class="card">
+      <p class="bal-label">Current balance (Ann's view)</p>
+      <p class="bal-num" id="bal-num"></p>
+      <p class="bal-note" id="bal-note"></p>
+      <p class="asof" id="asof"></p>
+    </section>
+
+    <section class="card next" id="next-card">
+      <h2>Next change</h2>
+      <p class="when" id="next-when"></p>
+      <div id="next-adds"></div>
+      <div class="equation" id="next-equation"></div>
+      <div class="next-result"><span id="next-result-label"></span><span id="next-result"></span></div>
+    </section>
+
+    <section class="card hist">
+      <h2>Payment history</h2>
+      <div id="hist-list"></div>
+      <p class="h-note" id="hist-note"></p>
+      <p class="h-note" id="hist-link-p" style="display:none;margin-top:6px"><a id="hist-link" href="#" target="_blank" rel="noopener" style="color:#2e7d32"></a></p>
+    </section>
+
+    <details class="version">
+      <summary id="version-line"></summary>
+      <p>Numbers come from Po's Google Sheet; the page is rebuilt when the sheet changes.</p>
+    </details>
+  </main>
+</div>
+
+<script>
+(function () {
+  var ITER_DEFAULT = 600000;
+  function fmt(n) {
+    var sign = n < 0 ? '-' : '+';
+    return sign + 'HK$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtSigned(n) { return fmt(n); }
+
+  function render(data) {
+    document.getElementById('subtitle').textContent = "Ann's balance, from Po's Google Sheet.";
+    document.getElementById('bal-num').textContent = fmt(data.balance);
+    document.getElementById('bal-note').textContent = data.explainer;
+    document.getElementById('asof').textContent = 'As of ' + data.asOf + ' - from the Google Sheet, the source of truth.';
+    var nc = data.nextChange;
+    document.getElementById('next-when').textContent = nc.dateLabel;
+    var adds = document.getElementById('next-adds');
+    adds.innerHTML = '';
+    function appendAdds(group, container) {
+      group.forEach(function (a) {
+        var row = document.createElement('div'); row.className = 'calc-row';
+        var l = document.createElement('span');
+        var plus = document.createElement('span'); plus.className = 'calc-plus'; plus.textContent = a.included ? '=' : '+';
+        l.appendChild(plus); l.appendChild(document.createTextNode(a.label));
+        var r = document.createElement('span'); r.textContent = 'HK$' + a.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        row.appendChild(l); row.appendChild(r); container.appendChild(row);
+      });
+    }
+    if (nc.sections) {
+      nc.sections.forEach(function (section) {
+        var group = document.createElement('div'); group.className = 'calc-group';
+        var heading = document.createElement('h3'); heading.textContent = section.title;
+        group.appendChild(heading);
+        appendAdds(section.adds, group);
+        adds.appendChild(group);
+      });
+    } else {
+      appendAdds(nc.adds, adds);
+    }
+    var eq = document.getElementById('next-equation');
+    if (nc.equation) { eq.textContent = nc.equation + ' ='; eq.hidden = false; } else { eq.hidden = true; }
+    document.getElementById('next-result-label').textContent = nc.resultLabel;
+    document.getElementById('next-result').textContent = fmt(nc.result);
+    var list = document.getElementById('hist-list');
+    list.innerHTML = '';
+    data.history.forEach(function (h) {
+      var row = document.createElement('div'); row.className = 'h-row';
+      var d = document.createElement('span'); d.className = 'h-date'; d.textContent = h.date;
+      var l = document.createElement('span'); l.className = 'h-label'; l.textContent = h.label;
+      var a = document.createElement('span'); a.className = 'h-amt ' + h.kind; a.textContent = fmtSigned(h.amount);
+      row.appendChild(d); row.appendChild(l); row.appendChild(a);
+      list.appendChild(row);
+    });
+    document.getElementById('hist-note').textContent = data.historyNote;
+    if (data.sheetUrl) { var hl = document.getElementById('hist-link'); hl.href = data.sheetUrl; hl.textContent = data.sheetLinkLabel || data.sheetUrl; document.getElementById('hist-link-p').style.display = ''; }
+    document.getElementById('version-line').textContent = 'v3.1-local-gate - updated 30 Dec 2026 HKT';
+    document.getElementById('gate').hidden = true;
+    document.getElementById('app').hidden = false;
+    document.getElementById('bal-num').scrollIntoView({ block: 'start' });
+    window.scrollTo(0, 0);
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function unlockViaServer(code) {
+    var enc = JSON.parse(document.getElementById('enc-data').textContent);
+    var salt = b64ToBytes(enc.salt), iv = b64ToBytes(enc.iv), data = b64ToBytes(enc.data);
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: enc.iter || 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      })
+      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, k, data); })
+      .then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+  }
+  var form = document.getElementById('gate-form');
+  var btn = document.getElementById('unlock');
+  var errEl = document.getElementById('gate-err');
+  var cached = null;
+  try { cached = sessionStorage.getItem('boa-data-v3'); } catch (e) {}
+  if (cached) { try { render(JSON.parse(cached)); } catch (e) {} }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = document.getElementById('pw').value;
+    if (!pw || btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Unlocking...'; errEl.textContent = '';
+    unlockViaServer(pw).then(function (data) {
+      try { sessionStorage.setItem('boa-data-v3', JSON.stringify(data)); } catch (e) {}
+      render(data);
+    }).catch(function (err) {
+      errEl.textContent = err && err.locked ? 'Too many tries. Please wait 15 minutes and try again.' : 'Wrong password, try again.';
+      btn.disabled = false; btn.textContent = 'Unlock';
+      document.getElementById('pw').select();
+    });
+  });
+})();
+</script>
 </body>
 </html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="e09198ab-557b-4776-b301-e97e3351fc7c" data-app-host="app.netlify.com" data-account-tier="free"></script>
